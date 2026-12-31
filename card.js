@@ -109,16 +109,31 @@ function valid(){
   for(const id of ['first','second','venue'])el(id).setCustomValidity(el(id).value.trim()?'':'Enter a value.');
   return form.reportValidity()
 }
+let lastUrl='',revision=0;
+const saved=document.createElement('img');
+saved.style.cssText='max-width:100%;width:260px;display:block;margin:12px auto';
 form.addEventListener('input',e=>{
+  revision++; saved.remove();
+  if(lastUrl){URL.revokeObjectURL(lastUrl);lastUrl=''}
   e.target.setCustomValidity('');el('fallback').hidden=true;
   el('status').textContent='Preview updated. Check the spelling before you share.';draw()
 });
 form.addEventListener('submit',e=>{
   e.preventDefault();if(!valid())return;
-  draw();const a=document.createElement('a');
-  a.href=canvas.toDataURL('image/png');a.download='Meher-'+el('event').value+'.png';
-  document.body.append(a);a.click();a.remove();
-  el('status').textContent='PNG prepared. Check your browser’s downloads.'
+  draw();
+  const rev=++revision;
+  canvas.toBlob(blob=>{
+    if(rev!==revision)return;
+    if(lastUrl)URL.revokeObjectURL(lastUrl);
+    lastUrl=blob?URL.createObjectURL(blob):'';
+    saved.src=lastUrl||canvas.toDataURL('image/png');
+    saved.alt='PNG: '+details().message;
+    el('status').after(saved);
+    const a=document.createElement('a');
+    a.href=saved.src;a.download='Meher-'+el('event').value+'.png';
+    document.body.append(a);a.click();a.remove();
+    el('status').textContent='PNG ready. If the download did not start, press and hold the image below to save it.';
+  },'image/png');
 });
 el('copy').onclick=async()=>{
   if(!valid())return;
