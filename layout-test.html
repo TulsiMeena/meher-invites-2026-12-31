@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Meher layout checks</title><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><style>body{font:16px system-ui;margin:16px;background:#e2dfdc}iframe{border:0;display:block}main{display:flex;gap:20px;flex-wrap:wrap}output{display:block;padding:10px 0}</style></head>
+<body><h1>Phone layout checks</h1><p>Each frame loads the actual editor. Try changing a name and downloading a card.</p><main></main>
+<script>
+for(const width of [390,320,430]){
+ const div=document.createElement('div'),frame=document.createElement('iframe'),report=document.createElement('output');
+ frame.width=width;frame.height=780;frame.title=width+' px editor';
+ frame.onload=()=>{const doc=frame.contentDocument.documentElement;report.textContent=doc.clientWidth+'px: '+(doc.scrollWidth===doc.clientWidth?'No horizontal overflow':'Check width: '+doc.scrollWidth)};
+ frame.src='./';div.append(report,frame);document.querySelector('main').append(div)
+}
+</script></body></html>
